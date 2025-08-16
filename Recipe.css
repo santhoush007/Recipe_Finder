@@ -1,0 +1,220 @@
+/* General Styles */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #F9FAFB;
+    color: #1F2937;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+.header p {
+    color: #4B5563;
+    margin-top: 0.5rem;
+}
+
+/* Search Bar */
+.search-container {
+    max-width: 600px;
+    margin: 0 auto 2rem auto;
+    position: relative;
+}
+#searchInput {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+    border: 2px solid #D1D5DB;
+    border-radius: 9999px;
+    transition: border-color 0.3s;
+}
+#searchInput:focus {
+    outline: none;
+    border-color: #F59E0B;
+}
+#searchButton {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    background-color: #F59E0B;
+    color: white;
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+#searchButton:hover {
+    background-color: #D97706;
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* Cards */
+#resultsContainer {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.5rem;
+}
+.recipe-card {
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.recipe-card:hover {
+    transform: translateY(-5px);
+}
+.recipe-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+.recipe-card-content {
+    padding: 1rem;
+}
+.recipe-card-content h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+}
+.recipe-card-content p {
+    color: #4B5563;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1000;
+}
+.modal.hidden {
+    display: none;
+}
+.modal-content {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.modal-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.modal-header button {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #6B7280;
+}
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+.modal-body-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+.modal-body img {
+    width: 100%;
+    border-radius: 0.5rem;
+}
+.modal-body h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+.modal-body ul {
+    list-style-position: inside;
+    padding-left: 0.5rem;
+}
+#modalInstructions {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+#youtubeLinkContainer {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+#youtubeLinkContainer a {
+    display: inline-block;
+    background-color: #DC2626;
+    color: white;
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+#youtubeLinkContainer a:hover {
+    background-color: #B91C1C;
+}
+
+/* Loader/Message */
+#messageContainer {
+    text-align: center;
+    color: #6B7280;
+    font-size: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+/* Animation */
+.modal-enter { animation: fadeIn 0.3s ease-out; }
+.modal-exit { animation: fadeOut 0.3s ease-in; }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+@keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.95); } }
+.modal-body::-webkit-scrollbar { width: 8px; }
+.modal-body::-webkit-scrollbar-track { background: #f1f1f1; }
+.modal-body::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+.modal-body::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Responsive */
+@media (min-width: 640px) {
+    #resultsContainer { grid-template-columns: repeat(2, 1fr); }
+    .modal-body-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) {
+    #resultsContainer { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1024px) {
+    #resultsContainer { grid-template-columns: repeat(4, 1fr); }
+}

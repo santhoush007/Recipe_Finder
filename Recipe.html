@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Search App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Body & Font Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB;
+            color: #1F2937;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        /* --- Header & Typography --- */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header p {
+            color: #4B5563;
+            margin-top: 0.5rem;
+        }
+
+        /* --- Search Bar --- */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #D1D5DB;
+            border-radius: 9999px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: #F59E0B;
+        }
+
+        #searchButton {
+            position: absolute;
+            top: 50%;
+            right: 0.5rem;
+            transform: translateY(-50%);
+            background-color: #F59E0B;
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        #searchButton:hover {
+            background-color: #D97706;
+            transform: translateY(-50%) scale(1.05);
+        }
+        
+        /* --- Results Grid & Cards --- */
+        #resultsContainer {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.5rem;
+        }
+
+        .recipe-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .recipe-card-content {
+            padding: 1rem;
+        }
+
+        .recipe-card-content h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .recipe-card-content p {
+            color: #4B5563;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        /* --- Message/Loader --- */
+        #messageContainer {
+            text-align: center;
+            color: #6B7280;
+            font-size: 1.25rem;
+            margin-top: 2.5rem;
+        }
+
+        /* --- Modal Styles --- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #6B7280;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .modal-body-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .modal-body img {
+            width: 100%;
+            border-radius: 0.5rem;
+        }
+
+        .modal-body h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .modal-body ul {
+            list-style-position: inside;
+            padding-left: 0.5rem;
+        }
+
+        #modalInstructions {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        
+        #youtubeLinkContainer {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        
+        #youtubeLinkContainer a {
+            display: inline-block;
+            background-color: #DC2626;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        #youtubeLinkContainer a:hover {
+            background-color: #B91C1C;
+        }
+
+        /* --- Animations & Scrollbar --- */
+        .modal-enter { animation: fadeIn 0.3s ease-out; }
+        .modal-exit { animation: fadeOut 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.95); } }
+        .modal-body::-webkit-scrollbar { width: 8px; }
+        .modal-body::-webkit-scrollbar-track { background: #f1f1f1; }
+        .modal-body::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        .modal-body::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        /* --- Responsive Design --- */
+        @media (min-width: 640px) {
+            #resultsContainer { grid-template-columns: repeat(2, 1fr); }
+            .modal-body-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 768px) {
+            #resultsContainer { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            #resultsContainer { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Recipe Finder</h1>
+            <p>Find the perfect recipe for any occasion.</p>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for a dish (e.g., 'pasta', 'chicken')...">
+            <button id="searchButton">Search</button>
+        </div>
+
+        <!-- Results Section -->
+        <main id="resultsContainer">
+            <!-- Recipe cards will be inserted here by JavaScript -->
+        </main>
+        
+        <!-- Message/Loader Container -->
+        <div id="messageContainer"></div>
+    </div>
+
+    <!-- Recipe Detail Modal -->
+    <div id="recipeModal" class="modal hidden">
+        <div id="modalContent" class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button id="closeModal">&times;</button>
+            </div>
+            <!-- Modal Body -->
+            <div id="modalBody" class="modal-body">
+                <div class="modal-body-grid">
+                    <div>
+                        <img id="modalImage" src="" alt="Recipe Image">
+                        <div id="modalTags" style="margin-top: 1rem; font-size: 0.875rem; color: #4B5563;"></div>
+                    </div>
+                    <div>
+                        <h3>Ingredients</h3>
+                        <ul id="modalIngredients"></ul>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <h3>Instructions</h3>
+                    <p id="modalInstructions"></p>
+                </div>
+                 <div id="youtubeLinkContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Element Selectors ---
+        // Get references to all the HTML elements we need to interact with.
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const messageContainer = document.getElementById('messageContainer');
+        const recipeModal = document.getElementById('recipeModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+
+        // --- API URLs ---
+        // The endpoints for the recipe API.
+        const API_URL_SEARCH = 'https://www.themealdb.com/api/json/v1/1/search.php?s=';
+        const API_URL_LOOKUP = 'https://www.themealdb.com/api/json/v1/1/lookup.php?i=';
+
+        /**
+         * Fetches recipes from the API based on the user's search query.
+         * It uses async/await to handle the asynchronous API call cleanly.
+         */
+        async function searchRecipes(query) {
+            resultsContainer.innerHTML = '';
+            messageContainer.textContent = 'Searching for recipes...';
+            
+            try {
+                const response = await fetch(`${API_URL_SEARCH}${query}`);
+                const data = await response.json();
+
+                if (data.meals) {
+                    messageContainer.textContent = ''; // Clear loading message
+                    displayRecipes(data.meals);
+                } else {
+                    messageContainer.textContent = 'No recipes found. Please try another dish!';
+                }
+            } catch (error) {
+                // Handle any errors that occur during the fetch
+                console.error('Error fetching recipes:', error);
+                messageContainer.textContent = 'An error occurred. Please try again later.';
+            }
+        }
+
+        /**
+         * Creates and displays a card for each recipe found.
+         */
+        function displayRecipes(meals) {
+            meals.forEach(meal => {
+                // Create the main card element
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                // Store the meal's ID in the element for later use
+                card.dataset.mealId = meal.idMeal;
+
+                // Set the inner HTML of the card
+                card.innerHTML = `
+                    <img src="${meal.strMealThumb}" alt="${meal.strMeal}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/f8f8f8/ccc?text=Image+Not+Found';">
+                    <div class="recipe-card-content">
+                        <h3>${meal.strMeal}</h3>
+                        <p>${meal.strArea || ''}</p>
+                    </div>
+                `;
+                
+                // Add a click listener to the card to show recipe details
+                card.addEventListener('click', () => getRecipeDetails(meal.idMeal));
+                resultsContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Fetches the full details for a single recipe using its ID.
+         */
+        async function getRecipeDetails(mealId) {
+            try {
+                const response = await fetch(`${API_URL_LOOKUP}${mealId}`);
+                const data = await response.json();
+                if (data.meals && data.meals.length > 0) {
+                    showRecipeModal(data.meals[0]);
+                }
+            } catch (error) {
+                console.error('Error fetching recipe details:', error);
+                messageContainer.textContent = 'Failed to load recipe details.';
+            }
+        }
+
+        /**
+         * Populates the modal with recipe details and displays it.
+         */
+        function showRecipeModal(meal) {
+            // Fill in the data for the modal elements
+            document.getElementById('modalTitle').textContent = meal.strMeal;
+            document.getElementById('modalImage').src = meal.strMealThumb;
+            document.getElementById('modalImage').alt = meal.strMeal;
+            
+            let tags = `<b>Category:</b> ${meal.strCategory}`;
+            if (meal.strArea) tags += ` | <b>Area:</b> ${meal.strArea}`;
+            if (meal.strTags) tags += ` | <b>Tags:</b> ${meal.strTags.split(',').join(', ')}`;
+            document.getElementById('modalTags').innerHTML = tags;
+
+            // Create the list of ingredients
+            const ingredientsList = document.getElementById('modalIngredients');
+            ingredientsList.innerHTML = ''; // Clear previous ingredients
+            for (let i = 1; i <= 20; i++) {
+                const ingredient = meal[`strIngredient${i}`];
+                const measure = meal[`strMeasure${i}`];
+                if (ingredient && ingredient.trim() !== '') {
+                    const li = document.createElement('li');
+                    li.textContent = `${measure} ${ingredient}`;
+                    ingredientsList.appendChild(li);
+                }
+            }
+
+            document.getElementById('modalInstructions').textContent = meal.strInstructions;
+            
+            // Add a YouTube link if it exists
+            const youtubeLinkContainer = document.getElementById('youtubeLinkContainer');
+            if (meal.strYoutube) {
+                youtubeLinkContainer.innerHTML = `<a href="${meal.strYoutube}" target="_blank">Watch on YouTube</a>`;
+            } else {
+                youtubeLinkContainer.innerHTML = '';
+            }
+
+            // Show the modal and prevent background scrolling
+            recipeModal.classList.remove('hidden');
+            modalContent.classList.remove('modal-exit');
+            modalContent.classList.add('modal-enter');
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * Hides the recipe modal.
+         */
+        function hideModal() {
+            modalContent.classList.remove('modal-enter');
+            modalContent.classList.add('modal-exit');
+            setTimeout(() => {
+                recipeModal.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // Restore scrolling
+            }, 300); // Wait for the animation to finish
+        }
+
+        // --- Event Listeners ---
+        // Handle user actions like clicks and key presses.
+
+        // Search when the search button is clicked
+        searchButton.addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) {
+                searchRecipes(query);
+            }
+        });
+        
+        // Search when the 'Enter' key is pressed in the input field
+        searchInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                const query = searchInput.value.trim();
+                if (query) {
+                    searchRecipes(query);
+                }
+            }
+        });
+
+        // Close the modal when the close button is clicked
+        closeModal.addEventListener('click', hideModal);
+
+        // Close the modal if the user clicks on the background overlay
+        recipeModal.addEventListener('click', (event) => {
+            if (event.target === recipeModal) {
+                hideModal();
+            }
+        });
+        
+        // Close the modal if the user presses the 'Escape' key
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !recipeModal.classList.contains('hidden')) {
+                hideModal();
+            }
+        });
+        
+        // --- Initial Load ---
+        // Load some initial recipes when the page first loads.
+        searchRecipes('cake');
+
+    </script>
+</body>
+</html>
